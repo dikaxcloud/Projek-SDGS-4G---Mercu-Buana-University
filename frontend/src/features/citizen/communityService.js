@@ -18,5 +18,23 @@ export async function listMyServiceRequests() {
 
 export async function listCommunityActivities() {
   if (!supabase) return []
-  return await call('list_public_community_health_activities') ?? []
+  const activities = await call('list_public_community_health_activities') ?? []
+  const cutoff = new Date(Date.now() - 10 * 1000)
+  return activities.filter((activity) => activity.ends_at && new Date(activity.ends_at) > cutoff)
+}
+
+export async function deleteMyCommunityServiceRequest(requestId) {
+  if (!supabase || !requestId) throw new Error('Permintaan tidak dapat dihapus.')
+  const { data, error } = await supabase.rpc('delete_my_community_service_request', { p_request_id: requestId })
+  if (error) {
+    const message = error.message || ''
+    if (message.includes('delete_my_community_service_request')) {
+      throw new Error('Layanan hapus belum tersedia. Silakan hubungi petugas desa.')
+    }
+    if (message.includes('hanya dapat dihapus setelah status Selesai')) {
+      throw new Error('Permintaan hanya dapat dihapus setelah status Selesai.')
+    }
+    throw error
+  }
+  return data
 }

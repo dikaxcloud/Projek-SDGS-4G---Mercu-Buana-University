@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { initPwa } from './lib/pwa'
 import './styles/global.css'
 import './styles/service-schedules.css'
+import './styles/community-services.css'
 
 initPwa()
 
